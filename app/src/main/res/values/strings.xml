@@ -19,6 +19,7 @@
     <string name="engine_loading">Menyiapkan mesin unduhan…</string>
     <string name="engine_ready">Mesin siap · yt-dlp %1$s</string>
     <string name="engine_error_detail">Mesin gagal disiapkan: %1$s</string>
+    <string name="retry_engine">Coba lagi</string>
     <string name="menu_update">Perbarui yt-dlp</string>
     <string name="action_queue_active">Batal</string>
     <string name="action_queue_close">Tutup</string>

@@ -18,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -111,6 +112,8 @@ class MainActivity : AppCompatActivity() {
     private fun setupActions() {
         binding.pasteButton.setOnClickListener { pasteFromClipboard() }
         binding.downloadButton.setOnClickListener { onDownloadClicked() }
+        binding.retryEngineButton.setOnClickListener { Engine.retry(applicationContext) }
+        binding.urlInput.doAfterTextChanged { updateDownloadButtonState() }
         binding.chooseCookiesButton.setOnClickListener {
             cookiesPicker.launch(arrayOf("text/plain", "text/*", "application/octet-stream"))
         }
@@ -137,26 +140,35 @@ class MainActivity : AppCompatActivity() {
                         when (state) {
                             is EngineState.Loading -> {
                                 engineReady = false
-                                binding.downloadButton.isEnabled = false
+                                binding.retryEngineButton.isVisible = false
                                 binding.engineStatus.text = getString(R.string.engine_loading)
+                                updateDownloadButtonState()
                             }
                             is EngineState.Ready -> {
                                 engineReady = true
-                                binding.downloadButton.isEnabled = true
+                                binding.retryEngineButton.isVisible = false
                                 binding.engineStatus.text =
                                     getString(R.string.engine_ready, state.ytdlpVersion)
+                                updateDownloadButtonState()
                             }
                             is EngineState.Error -> {
                                 engineReady = false
-                                binding.downloadButton.isEnabled = false
+                                binding.retryEngineButton.isVisible = true
                                 binding.engineStatus.text =
                                     getString(R.string.engine_error_detail, state.message)
+                                updateDownloadButtonState()
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    private fun updateDownloadButtonState() {
+        val hasValidUrl = parseUrls(binding.urlInput.text?.toString().orEmpty())
+            .valid.isNotEmpty()
+        binding.downloadButton.isEnabled = engineReady && hasValidUrl
     }
 
     private fun pasteFromClipboard() {

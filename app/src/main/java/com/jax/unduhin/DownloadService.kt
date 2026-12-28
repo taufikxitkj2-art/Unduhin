@@ -80,6 +80,7 @@ class DownloadService : Service() {
         var failed = 0
         try {
             File(filesDir, "pending").listFiles()?.forEach { it.deleteRecursively() }
+            Engine.start(applicationContext)
             Engine.awaitReady()
             while (true) {
                 val task = synchronized(queueLock) {

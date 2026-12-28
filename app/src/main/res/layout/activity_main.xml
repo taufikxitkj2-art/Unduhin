@@ -146,6 +146,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="54dp"
                         android:layout_marginTop="12dp"
+                        android:enabled="false"
                         android:text="@string/download"
                         android:textSize="15sp"
                         app:cornerRadius="16dp" />
@@ -160,6 +161,17 @@
                 android:text="@string/engine_loading"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/retryEngineButton"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:minHeight="40dp"
+                android:text="@string/retry_engine"
+                android:textSize="12sp"
+                android:visibility="gone" />
 
             <TextView
                 android:layout_width="match_parent"

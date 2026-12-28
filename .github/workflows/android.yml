@@ -54,6 +54,21 @@ jobs:
       - name: Build signed release APK
         run: ./gradlew assembleRelease --stacktrace
 
+      - name: Verify yt-dlp runtime classes were kept
+        run: |
+          unzip -p app/build/outputs/apk/release/app-release.apk classes.dex > /tmp/classes.dex
+          for cls in \
+            'Lcom/yausername/youtubedl_android/YoutubeDL;' \
+            'Lorg/apache/commons/compress/archivers/zip/ExtraFieldUtils;' \
+            'Lorg/apache/commons/compress/archivers/zip/AsiExtraField;'; do
+            if grep -aq "$cls" /tmp/classes.dex; then
+              echo "OK $cls"
+            else
+              echo "MISSING $cls"
+              exit 1
+            fi
+          done
+
       - name: Verify APK signature and alignment
         run: |
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -1)

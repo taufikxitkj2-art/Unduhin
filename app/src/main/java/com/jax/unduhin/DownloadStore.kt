@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 object DownloadStore {
     private const val HISTORY_FILE = "history.json"
+    private const val MAX_HISTORY_ENTRIES = 300
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val ioLock = Any()
 
@@ -110,7 +111,9 @@ object DownloadStore {
     }
 
     fun addHistory(entry: HistoryEntry) {
-        _history.update { list -> listOf(entry) + list.filterNot { it.id == entry.id } }
+        _history.update { list ->
+            (listOf(entry) + list.filterNot { it.id == entry.id }).take(MAX_HISTORY_ENTRIES)
+        }
         persistHistory()
     }
 
@@ -149,6 +152,7 @@ object DownloadStore {
                     (loaded + current)
                         .distinctBy { it.id }
                         .sortedByDescending { it.createdAt }
+                        .take(MAX_HISTORY_ENTRIES)
                 }
             }
         }

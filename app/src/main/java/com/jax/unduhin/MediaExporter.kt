@@ -52,7 +52,7 @@ object MediaExporter {
         try {
             resolver.openOutputStream(uri)?.use { output ->
                 source.inputStream().use { input ->
-                    input.copyTo(output, 1 shl 20)
+                    input.copyTo(output, COPY_BUFFER_SIZE)
                 }
             } ?: throw IOException("Gagal membuka berkas tujuan")
             val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
@@ -90,7 +90,7 @@ object MediaExporter {
         try {
             source.inputStream().use { input ->
                 destination.outputStream().use { output ->
-                    input.copyTo(output, 1 shl 20)
+                    input.copyTo(output, COPY_BUFFER_SIZE)
                 }
             }
         } catch (e: Exception) {
@@ -128,6 +128,8 @@ object MediaExporter {
         }
         throw IOException("Terlalu banyak berkas dengan nama yang sama")
     }
+
+    private const val COPY_BUFFER_SIZE = 128 * 1024
 
     fun delete(context: Context, entry: HistoryEntry): Boolean {
         return runCatching {

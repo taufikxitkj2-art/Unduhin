@@ -1,51 +1,17 @@
-name: Android Build
+name: Android Release
 
 on:
   push:
     branches: [ "main", "master" ]
     tags: [ "v*" ]
-  pull_request:
-    branches: [ "main", "master" ]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  build-debug:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
-        with:
-          java-version: "17"
-          distribution: "temurin"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Make wrapper executable
-        run: chmod +x gradlew
-
-      - name: Build debug APKs
-        run: ./gradlew assembleDebug --stacktrace
-
-      - name: Upload debug APKs
-        uses: actions/upload-artifact@v4
-        with:
-          name: unduhin-debug
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
 
     steps:
       - name: Checkout
@@ -68,7 +34,7 @@ jobs:
             echo "KEYSTORE_BASE64 secret is missing" >&2
             exit 1
           fi
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > release.keystore
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > release.p12
 
       - name: Write keystore.properties
         env:
@@ -76,16 +42,27 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          printf 'storeFile=release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+          printf 'storeFile=release.p12\nstoreType=PKCS12\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
 
       - name: Make wrapper executable
         run: chmod +x gradlew
 
-      - name: Build signed release APKs
+      - name: Build signed release APK
         run: ./gradlew assembleRelease --stacktrace
 
+      - name: Show APK size
+        run: ls -lh app/build/outputs/apk/release/
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: unduhin-release
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
       - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true

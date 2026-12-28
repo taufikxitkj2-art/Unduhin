@@ -73,21 +73,23 @@ Prasyarat:
 Perintah:
 
 ```bash
-./gradlew assembleDebug
+./gradlew assembleRelease
 ```
 
-APK debug dihasilkan di `app/build/outputs/apk/debug/`. Karena ABI splits aktif, tersedia APK per arsitektur dan satu universal:
+Release build memakai:
 
-- `app-arm64-v8a-debug.apk` (paling umum untuk ponsel modern)
-- `app-armeabi-v7a-debug.apk`
-- `app-x86-debug.apk`
-- `app-x86_64-debug.apk`
-- `app-universal-debug.apk`
+- R8 code shrinking dan optimisasi
+- resource shrinking
+- hanya ABI `arm64-v8a` (ponsel Android 64-bit modern)
+- kompresi native library (`useLegacyPackaging`)
+
+APK dihasilkan di `app/build/outputs/apk/release/app-release.apk`.
 
 Build release lokal memerlukan `keystore.properties` di root repo:
 
 ```properties
-storeFile=release.keystore
+storeFile=release.p12
+storeType=PKCS12
 storePassword=ganti-dengan-sandi
 keyAlias=unduhin
 keyPassword=ganti-dengan-sandi
@@ -101,12 +103,21 @@ Lalu:
 
 Ketika `keystore.properties` ada, build release otomatis ditandatangani. Tanpa berkas itu, release berstatus unsigned dan tidak bisa dipasang.
 
+## Optimasi
+
+- R8 code shrinking dan resource shrinking aktif pada build release.
+- Hanya ABI `arm64-v8a` yang dikemas.
+- Native library dikompresi dengan `useLegacyPackaging`.
+- Riwayat dibatasi 300 entri agar konsumsi memori dan berkas JSON tetap terbatas.
+- File sementara dihapus di latar belakang, bukan di main thread.
+- Salinan media memakai buffer 128 KiB.
+
 ## GitHub Actions
 
 Workflow ada di `.github/workflows/android.yml`.
 
-- Push ke `main` atau `master`, pull request, atau menu **Run workflow** akan membangun APK debug dan mengunggahnya sebagai artifact `unduhin-debug` di tab **Actions**.
-- Tag yang diawali `v` (contoh `v1.0.0`) akan membangun release bertanda tangan dan membuat GitHub Release berisi APK.
+- Push ke `main` atau `master`, atau menu **Run workflow**, akan membangun APK release bertanda tangan dan mengunggahnya sebagai artifact `unduhin-release` di tab **Actions**.
+- Tag yang diawali `v` (contoh `v1.0.1`) akan membangun release bertanda tangan dan membuat GitHub Release berisi APK.
 
 Untuk rilis bertanda tangan, tambahkan Secrets repo:
 
@@ -120,12 +131,12 @@ Untuk rilis bertanda tangan, tambahkan Secrets repo:
 Membuat keystore dan mengubahnya ke base64:
 
 ```bash
-keytool -genkeypair -v -keystore release.keystore -alias unduhin \
+keytool -genkeypair -v -storetype PKCS12 -keystore release.p12 -alias unduhin \
   -keyalg RSA -keysize 4096 -validity 10000
-base64 -w0 release.keystore > keystore.b64
+base64 -w0 release.p12 > keystore.b64
 ```
 
-Jangan pernah meng-commit `release.keystore` atau `keystore.properties`; keduanya sudah ada di `.gitignore`.
+Jangan pernah meng-commit `release.p12` atau `keystore.properties`; keduanya sudah ada di `.gitignore`.
 
 ## Struktur proyek
 

@@ -45,7 +45,6 @@ class DownloadService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        File(filesDir, "pending").listFiles()?.forEach { it.deleteRecursively() }
         createChannel()
     }
 
@@ -79,6 +78,7 @@ class DownloadService : Service() {
         var succeeded = 0
         var failed = 0
         try {
+            File(filesDir, "pending").listFiles()?.forEach { it.deleteRecursively() }
             Engine.awaitReady()
             while (true) {
                 val task = synchronized(queueLock) {

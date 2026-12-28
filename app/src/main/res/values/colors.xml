@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0B0F14</color>
+    <color name="surface">#121821</color>
+    <color name="surface_alt">#1A2230</color>
+    <color name="brand">#34D399</color>
+    <color name="on_brand">#04251B</color>
+    <color name="brand_container">#0F2F25</color>
+    <color name="text_primary">#ECF2F8</color>
+    <color name="text_secondary">#9AA8B8</color>
+    <color name="danger">#F87171</color>
+    <color name="divider">#223041</color>
+    <color name="icon_bg">#0B1220</color>
+</resources>

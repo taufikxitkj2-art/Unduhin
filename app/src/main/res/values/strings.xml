@@ -34,7 +34,6 @@
     <string name="toast_cookies_removed">Cookies dihapus</string>
     <string name="toast_cookies_failed">Gagal membaca berkas cookies</string>
     <string name="toast_url_empty">Masukkan minimal satu tautan</string>
-    <string name="toast_url_invalid">Tautan tidak valid</string>
     <string name="invalid_links">Tautan tidak valid: %1$s</string>
     <string name="queue_added">%1$d tautan masuk antrean</string>
     <string name="toast_engine_not_ready">Mesin unduhan belum siap</string>
@@ -57,4 +56,7 @@
     <string name="notif_done_title">Unduhan selesai</string>
     <string name="notif_done_text_success">%1$d berkas siap di Galeri</string>
     <string name="notif_done_text">%1$d berhasil, %2$d gagal</string>
+    <string name="kind_audio">Audio</string>
+    <string name="kind_video">Video</string>
+    <string name="history_meta">%1$s · %2$s · %3$s</string>
 </resources>

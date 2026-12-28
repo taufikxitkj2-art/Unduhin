@@ -1,6 +1,7 @@
 package com.jax.unduhin
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -74,7 +75,7 @@ class DownloadService : Service() {
         val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
         val wake = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Unduhin:download")
         wake.setReferenceCounted(true)
-        wake.acquire()
+        wake.acquire(WAKE_LOCK_TIMEOUT_MS)
         var succeeded = 0
         var failed = 0
         try {
@@ -111,7 +112,7 @@ class DownloadService : Service() {
             DownloadStore.failQueued(reason)
             synchronized(queueLock) { processing = false }
         } finally {
-            runCatching { if (wake.isHeld) wake.release() }
+            if (wake.isHeld) wake.release()
             val stopping = stopSelfResult(startId)
             if (stopping) {
                 stopForeground(STOP_FOREGROUND_REMOVE)
@@ -287,6 +288,8 @@ class DownloadService : Service() {
         return (cleaned.ifEmpty { line }).take(240)
     }
 
+    // Callers gate every notify() call through canPostNotifications().
+    @SuppressLint("MissingPermission")
     private fun updateForeground(task: DownloadTask, progress: Float, force: Boolean) {
         val now = SystemClock.elapsedRealtime()
         val percent = if (progress < 0f) -1 else progress.roundToInt().coerceIn(0, 100)
@@ -321,6 +324,7 @@ class DownloadService : Service() {
             .build()
     }
 
+    @SuppressLint("MissingPermission")
     private fun notifyFinished(succeeded: Int, failed: Int) {
         if (!canPostNotifications()) return
         val text = if (failed == 0) {
@@ -390,6 +394,7 @@ class DownloadService : Service() {
         private const val CHANNEL_ID = "downloads"
         private const val NOTIFICATION_ID = 1001
         private const val COMPLETE_ID = 1002
+        private const val WAKE_LOCK_TIMEOUT_MS = 6 * 60 * 60 * 1000L
         private val MEDIA_EXTENSIONS = setOf(
             "mp4", "webm", "mkv", "mov", "m4v", "3gp",
             "mp3", "m4a", "opus", "ogg", "wav", "aac", "flac"

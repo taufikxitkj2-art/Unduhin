@@ -33,13 +33,21 @@ class HistoryAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(entry: HistoryEntry) {
+            val context = binding.root.context
             binding.title.text = entry.title
-            val kindLabel = if (entry.kind == "audio") "Audio" else "Video"
+            val kindLabel = context.getString(
+                if (entry.kind == "audio") R.string.kind_audio else R.string.kind_video
+            )
             val date = DateFormat.getDateTimeInstance(
                 DateFormat.MEDIUM,
                 DateFormat.SHORT
             ).format(Date(entry.createdAt))
-            binding.meta.text = "$kindLabel · ${formatBytes(entry.sizeBytes)} · $date"
+            binding.meta.text = context.getString(
+                R.string.history_meta,
+                kindLabel,
+                formatBytes(entry.sizeBytes),
+                date
+            )
             binding.openButton.setOnClickListener { onOpen(entry) }
             binding.shareButton.setOnClickListener { onShare(entry) }
             binding.deleteButton.setOnClickListener { onDelete(entry) }
